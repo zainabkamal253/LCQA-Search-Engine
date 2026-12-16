@@ -37,19 +37,40 @@ st.set_page_config(
 )
 
 from pathlib import Path
-if not Path("indexes/index_info.json").exists():
+if not Path("indexes/.v2_built").exists():
     with st.spinner("Downloading dataset and building search index (~3 minutes on first boot)..."):
         import gzip, shutil, urllib.request
-        from src.build_index import build_indexes
         doc_path = Path("data/processed/documents.jsonl")
-        if not doc_path.exists():
+        if not doc_path.exists() or doc_path.stat().st_size < 10_000_000:
             doc_path.parent.mkdir(parents=True, exist_ok=True)
             gz_path = Path("data/processed/documents.jsonl.gz")
-            urllib.request.urlretrieve("https://huggingface.co/datasets/zainabkamal/lcqa-documents/resolve/main/documents.jsonl.gz", gz_path)
+            urllib.request.urlretrieve(
+                "https://huggingface.co/datasets/zainabkamal/lcqa-documents/resolve/main/documents.jsonl.gz",
+                gz_path,
+            )
             with gzip.open(gz_path, "rb") as f_in, open(doc_path, "wb") as f_out:
                 shutil.copyfileobj(f_in, f_out)
             gz_path.unlink(missing_ok=True)
-        build_indexes()
+
+        idx_dir = Path("indexes")
+        if idx_dir.exists():
+            shutil.rmtree(idx_dir)
+
+        import src.build_index as bi
+        bi.DATA_PATH = str(doc_path)
+        bi.build_indexes()
+        Path("indexes/.v2_built").write_text("ok", encoding="utf-8")
+
+st.markdown(
+    """<style>
+    [data-testid="stTextInput"] input {
+        color: #ffffff !important;
+        -webkit-text-fill-color: #ffffff !important;
+        caret-color: #ffffff !important;
+    }
+    </style>""",
+    unsafe_allow_html=True,
+)
 
 apply_styles()
 render_header()
