@@ -37,9 +37,10 @@ st.set_page_config(
 )
 
 from pathlib import Path
-if not Path("indexes/.v2_built").exists():
-    with st.spinner("Downloading dataset and building search index (~3 minutes on first boot)..."):
-        import gzip, shutil, urllib.request
+if not Path("indexes/.v3_ready").exists():
+    with st.spinner("Downloading dataset and pre-built search index (~15 seconds)..."):
+        import gzip, shutil, tarfile, urllib.request
+
         doc_path = Path("data/processed/documents.jsonl")
         if not doc_path.exists() or doc_path.stat().st_size < 10_000_000:
             doc_path.parent.mkdir(parents=True, exist_ok=True)
@@ -56,10 +57,15 @@ if not Path("indexes/.v2_built").exists():
         if idx_dir.exists():
             shutil.rmtree(idx_dir)
 
-        import src.build_index as bi
-        bi.DATA_PATH = str(doc_path)
-        bi.build_indexes()
-        Path("indexes/.v2_built").write_text("ok", encoding="utf-8")
+        tar_path = Path("indexes.tar.gz")
+        urllib.request.urlretrieve(
+            "https://huggingface.co/datasets/zainabkamal/lcqa-documents/resolve/main/indexes.tar.gz",
+            tar_path,
+        )
+        with tarfile.open(tar_path, "r:gz") as tar:
+            tar.extractall(".")
+        tar_path.unlink(missing_ok=True)
+        Path("indexes/.v3_ready").write_text("ok", encoding="utf-8")
 
 st.markdown(
     """<style>
