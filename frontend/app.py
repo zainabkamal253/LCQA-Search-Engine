@@ -37,8 +37,8 @@ st.set_page_config(
 )
 
 from pathlib import Path
-if not Path("indexes/.v3_ready").exists():
-    with st.spinner("Downloading dataset and pre-built search index (~15 seconds)..."):
+if not Path("indexes/index_info.json").exists():
+    with st.spinner("Downloading dataset and pre-built search index (~20 seconds)..."):
         import gzip, shutil, tarfile, urllib.request
 
         doc_path = Path("data/processed/documents.jsonl")
@@ -53,10 +53,6 @@ if not Path("indexes/.v3_ready").exists():
                 shutil.copyfileobj(f_in, f_out)
             gz_path.unlink(missing_ok=True)
 
-        idx_dir = Path("indexes")
-        if idx_dir.exists():
-            shutil.rmtree(idx_dir)
-
         tar_path = Path("indexes.tar.gz")
         urllib.request.urlretrieve(
             "https://huggingface.co/datasets/zainabkamal/lcqa-documents/resolve/main/indexes.tar.gz",
@@ -65,7 +61,6 @@ if not Path("indexes/.v3_ready").exists():
         with tarfile.open(tar_path, "r:gz") as tar:
             tar.extractall(".")
         tar_path.unlink(missing_ok=True)
-        Path("indexes/.v3_ready").write_text("ok", encoding="utf-8")
 
 st.markdown(
     """<style>
