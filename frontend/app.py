@@ -139,7 +139,6 @@ if "lcqa_pending_search" not in st.session_state:
 # SEARCH INPUT AND LIVE AUTOCOMPLETE
 # --------------------------------------------------
 
-@st.fragment
 def render_search_input_fragment():
 
     component_state = st.session_state.get(
@@ -213,7 +212,13 @@ submitted_via_enter = st.session_state.pop(
 
 if search_button or submitted_via_enter:
 
-    current_query = st.session_state["lcqa_query"]
+    comp_state = st.session_state.get("lcqa_query_component", {})
+    inp_state = comp_state.get("input_state") if isinstance(comp_state, dict) else None
+    if isinstance(inp_state, dict) and inp_state.get("query") is not None:
+        current_query = str(inp_state["query"])
+        st.session_state["lcqa_query"] = current_query
+    else:
+        current_query = st.session_state["lcqa_query"]
 
     if not current_query.strip():
         st.session_state["lcqa_search_output"] = None
@@ -510,6 +515,7 @@ st.markdown(
     '</div>',
     unsafe_allow_html=True,
 )
+
 
 
 
