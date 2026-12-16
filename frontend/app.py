@@ -74,6 +74,25 @@ st.markdown(
 )
 
 apply_styles()
+
+st.markdown(
+    """<style>
+    div[data-testid="stForm"] div[data-testid="stTextInput"] input,
+    div[data-testid="stTextInput"] input[type="text"],
+    div[data-baseweb="input"] input {
+        color: #ffffff !important;
+        -webkit-text-fill-color: #ffffff !important;
+        caret-color: #ffffff !important;
+    }
+    div[data-baseweb="input"] input::placeholder {
+        color: #cbd5e1 !important;
+        -webkit-text-fill-color: #cbd5e1 !important;
+        opacity: 1 !important;
+    }
+    </style>""",
+    unsafe_allow_html=True,
+)
+
 render_header()
 
 
