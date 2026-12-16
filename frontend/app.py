@@ -40,7 +40,7 @@ from pathlib import Path
 if not Path("indexes/index_info.json").exists():
     with st.spinner("Downloading dataset and building search index (~3 minutes on first boot)..."):
         import gzip, shutil, urllib.request
-        import subprocess
+        from src.build_index import build_indexes
         doc_path = Path("data/processed/documents.jsonl")
         if not doc_path.exists():
             doc_path.parent.mkdir(parents=True, exist_ok=True)
@@ -49,7 +49,7 @@ if not Path("indexes/index_info.json").exists():
             with gzip.open(gz_path, "rb") as f_in, open(doc_path, "wb") as f_out:
                 shutil.copyfileobj(f_in, f_out)
             gz_path.unlink(missing_ok=True)
-        subprocess.run([sys.executable, "-m", "src.build_index"], check=True)
+        build_indexes()
 
 apply_styles()
 render_header()
@@ -510,6 +510,7 @@ st.markdown(
     '</div>',
     unsafe_allow_html=True,
 )
+
 
 
 
