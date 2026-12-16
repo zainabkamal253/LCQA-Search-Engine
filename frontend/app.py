@@ -139,105 +139,32 @@ if "lcqa_pending_search" not in st.session_state:
 # SEARCH INPUT AND LIVE AUTOCOMPLETE
 # --------------------------------------------------
 
-def render_search_input_fragment():
-
-    component_state = st.session_state.get(
-        "lcqa_query_component", {}
-    )
-
-    input_state = component_state.get("input_state")
-
-    if isinstance(input_state, dict):
-        active_query = str(
-            input_state.get(
-                "query",
-                st.session_state["lcqa_query"]
-            )
-        )
-    else:
-        active_query = st.session_state["lcqa_query"]
-
-    query, submit_seq = autocomplete_search_input(
+with st.form(key="lcqa_search_form", clear_on_submit=False):
+    current_query = st.text_input(
         "Enter your question or keywords",
-        suggestions=[],
-        placeholder=(
-            "Example: zakat on gold, fasting while travelling, "
-            "inheritance shares..."
-        ),
-        default=st.session_state["lcqa_query"],
-        cache_version=len(engine.lexicon.term_to_id),
-        key="lcqa_query_component",
+        value=st.session_state["lcqa_query"],
+        placeholder="Example: zakat on gold, fasting while travelling, inheritance shares...",
+    )
+    submitted = st.form_submit_button(
+        "Search",
+        use_container_width=True,
+        type="primary",
     )
 
-    st.session_state["lcqa_query"] = query
-
-    if submit_seq > st.session_state["lcqa_last_submit_seq"]:
-        st.session_state["lcqa_last_submit_seq"] = submit_seq
-        st.session_state["lcqa_pending_search"] = True
-        st.rerun()
-
-
-# --------------------------------------------------
-# SEARCH SECTION
-# --------------------------------------------------
-
-render_section_heading(
-    "Search the knowledge base",
-    "Ask a question or enter keywords. Results show the question, "
-    "the answer and the supporting references."
-)
-
-render_search_input_fragment()
-
-
-# --------------------------------------------------
-# SEARCH BUTTON
-# --------------------------------------------------
-
-search_button = st.button(
-    "Search",
-    use_container_width=True,
-    type="primary"
-)
-
-
-# --------------------------------------------------
-# PERFORM SEARCH AND PRESERVE RESULTS
-# --------------------------------------------------
-
-submitted_via_enter = st.session_state.pop(
-    "lcqa_pending_search",
-    False
-)
-
-if search_button or submitted_via_enter:
-
-    comp_state = st.session_state.get("lcqa_query_component", {})
-    inp_state = comp_state.get("input_state") if isinstance(comp_state, dict) else None
-    if isinstance(inp_state, dict) and inp_state.get("query") is not None:
-        current_query = str(inp_state["query"])
-        st.session_state["lcqa_query"] = current_query
-    else:
-        current_query = st.session_state["lcqa_query"]
-
+if submitted:
+    st.session_state["lcqa_query"] = current_query
     if not current_query.strip():
         st.session_state["lcqa_search_output"] = None
         st.warning("Please enter a search query.")
-
     else:
         try:
-            with st.spinner(
-                "Searching the Islamic knowledge database..."
-            ):
+            with st.spinner("Searching the Islamic knowledge database..."):
                 output = engine.search(
                     query=current_query,
                     mode=mode,
-                    top_k=top_k
+                    top_k=top_k,
                 )
-
-            # Preserve results across Streamlit reruns.
             st.session_state["lcqa_search_output"] = output
-
         except Exception as error:
             st.session_state["lcqa_search_output"] = None
             st.error(f"An error occurred during search: {error}")
