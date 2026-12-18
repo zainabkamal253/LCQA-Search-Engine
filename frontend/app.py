@@ -76,6 +76,20 @@ st.markdown(
 apply_styles()
 
 st.markdown(
+    """
+    <style>
+    div[data-testid="stTextArea"] textarea {
+        color: #FFFFFF !important;
+        -webkit-text-fill-color: #FFFFFF !important;
+        caret-color: #FFFFFF !important;
+    }
+    </style>
+    """,
+    unsafe_allow_html=True,
+)
+
+
+st.markdown(
     """<style>
     div[data-testid="stForm"] div[data-testid="stTextInput"] input,
     div[data-testid="stTextInput"] input[type="text"],
