@@ -182,7 +182,7 @@ if "lcqa_pending_search" not in st.session_state:
 
 _prev_state = st.session_state.get("lcqa_query_component", {}).get("input_state", {})
 _pending_query = _prev_state.get("query", st.session_state["lcqa_query"]) if isinstance(_prev_state, dict) else st.session_state["lcqa_query"]
-_suggestions = autocomplete.suggest(_pending_query) if _pending_query.strip() else []
+_suggestions = autocomplete.suggest_last_word(_pending_query) if _pending_query.strip() else []
 
 current_query, submit_seq = autocomplete_search_input(
     "Enter your question or keywords",
