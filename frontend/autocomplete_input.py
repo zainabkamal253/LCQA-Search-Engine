@@ -215,6 +215,13 @@ function renderDropdown(state) {
         item.setAttribute("role", "option");
         item.setAttribute("aria-selected", index === activeIndex ? "true" : "false");
 
+        const beforeLastWord = input.value.replace(/[a-zA-Z]+$/, "");
+        if (beforeLastWord) {
+            const leadingSpan = document.createElement("span");
+            leadingSpan.textContent = beforeLastWord;
+            item.appendChild(leadingSpan);
+        }
+
         const prefixSpan = document.createElement("span");
         prefixSpan.className = "lcqa-ac-prefix";
         prefixSpan.textContent = word.slice(0, prefix.length);
