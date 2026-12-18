@@ -218,6 +218,7 @@ function renderDropdown(state) {
         const beforeLastWord = input.value.replace(/[a-zA-Z]+$/, "");
         if (beforeLastWord) {
             const leadingSpan = document.createElement("span");
+            leadingSpan.style.whiteSpace = "pre";
             leadingSpan.textContent = beforeLastWord;
             item.appendChild(leadingSpan);
         }
