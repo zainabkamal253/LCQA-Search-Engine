@@ -180,17 +180,30 @@ if "lcqa_pending_search" not in st.session_state:
 # SEARCH INPUT AND LIVE AUTOCOMPLETE
 # --------------------------------------------------
 
-with st.form(key="lcqa_search_form", clear_on_submit=False):
-    current_query = st.text_input(
-        "Enter your question or keywords",
-        value=st.session_state["lcqa_query"],
-        placeholder="Example: zakat on gold, fasting while travelling, inheritance shares...",
-    )
-    submitted = st.form_submit_button(
-        "Search",
-        use_container_width=True,
-        type="primary",
-    )
+_prev_state = st.session_state.get("lcqa_query_component", {}).get("input_state", {})
+_pending_query = _prev_state.get("query", st.session_state["lcqa_query"]) if isinstance(_prev_state, dict) else st.session_state["lcqa_query"]
+_suggestions = autocomplete.suggest(_pending_query) if _pending_query.strip() else []
+
+current_query, submit_seq = autocomplete_search_input(
+    "Enter your question or keywords",
+    suggestions=_suggestions,
+    placeholder="Example: zakat on gold, fasting while travelling, inheritance shares...",
+    default=st.session_state["lcqa_query"],
+    cache_version=getattr(autocomplete, "term_count", 0),
+    key="lcqa_query_component",
+)
+
+_last_seq = st.session_state.get("lcqa_last_submit_seq", 0)
+enter_submitted = submit_seq > _last_seq
+st.session_state["lcqa_last_submit_seq"] = submit_seq
+
+button_submitted = st.button(
+    "Search",
+    use_container_width=True,
+    type="primary",
+    key="lcqa_search_button",
+)
+submitted = enter_submitted or button_submitted
 
 if submitted:
     st.session_state["lcqa_query"] = current_query
